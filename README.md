@@ -4,7 +4,7 @@
 
 Built for the [Long Tail Consumer Apps track](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data/), starting December 6, 2026. Earlier work was idea research and bounded data experiments.
 
-App: https://passage-solana-chart-reader.lunarmouse9.chatgpt.site (owner preview until public release). The submission video will be linked here after separate hosting.
+App: https://passage-solana-chart-reader.lunarmouse9.chatgpt.site. The submission video will be linked here after separate hosting.
 
 ## Try it
 
