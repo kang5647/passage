@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101916">
+  <meta name="description" content="Explore an exact Solana market interval by keyboard. Select, annotate and reopen the passage you mean.">
+  <title>Passage — an exact moment, understood together</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#explorer">Skip to candle explorer</a>
+  <header class="site-header wrap">
+    <a class="brand" href="/" aria-label="Passage home"><span class="brand-mark" aria-hidden="true">▥</span> passage<span class="brand-dot">.</span></a>
+    <span class="header-note">SOLANA MARKET READER <span class="status-dot" aria-hidden="true"></span> Powered by CoinGecko</span>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">A chart is a conversation. Everyone gets a voice.</p>
+      <h1 id="page-title">Read the market.<br><span>Share the moment.</span></h1>
+      <p class="intro-copy">Move through real candles. Mark the passage you mean. Give someone the exact same view, with your words attached.</p>
+    </section>
+
+    <section class="source-panel panel" aria-labelledby="source-title">
+      <div class="section-heading"><h2 id="source-title">01 <span>Choose your source</span></h2><button id="example" class="text-button" type="button">Open recorded SOL / USDC example</button></div>
+      <form id="source-form">
+        <div class="source-grid">
+          <label class="pool-field">Solana pool address or GeckoTerminal link<input id="pool" name="pool" autocomplete="off" spellcheck="false" required value="58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2" aria-describedby="pool-hint"></label>
+          <label>Completed UTC day<input id="day" name="day" type="date" value="2026-12-05" required></label>
+          <label>Price denomination<select id="quote" name="quote"><option value="usd">US dollars</option><option value="quote">Pool quote token</option></select></label>
+          <button id="load" class="primary" type="submit">Open passage </button>
+        </div>
+        <p id="pool-hint" class="hint">One exact pool · five-minute candles · UTC throughout. No wallet needed.</p>
+      </form>
+      <div id="notice" class="notice" role="status" aria-live="polite">Choose a source to begin. The example is a completed day, not a live quote.</div>
+    </section>
+
+    <section id="workspace" class="workspace" hidden>
+      <div class="source-strip" aria-label="Loaded source context"><div><span class="eyebrow" id="source-kind">RECORDED MARKET SNAPSHOT</span><h2 id="pair-name">SOL / USDC</h2><p id="source-details"></p></div><a id="source-link" target="_blank" rel="noopener noreferrer">View source</a></div>
+      <details class="identity"><summary>Pool identity, coverage &amp; timestamps</summary><dl id="identity-list"></dl></details>
+
+      <div class="work-grid">
+        <section id="explorer" class="reader panel" aria-labelledby="explorer-title" tabindex="-1">
+          <div class="section-heading"><h2 id="explorer-title">02 <span>Read the passage</span></h2><span id="bar-count" class="pill"></span></div>
+          <form id="window-form" class="window-controls"><label>UTC window start<select id="window-start" aria-label="UTC window start hour"></select></label><label>UTC window end<select id="window-end" aria-label="UTC window end hour"></select></label><button type="submit">Apply window</button></form>
+          <p class="hint window-hint">Refine this recorded day without a new market request. The previous version stays preserved.</p>
+          <div class="chart-heading"><p id="chart-unit"></p><span class="chart-key"><i aria-hidden="true"></i> Candle range <i class="selected-key" aria-hidden="true"></i> Your selection</span></div>
+          <div id="chart" class="chart" tabindex="0" role="group" aria-label="Candle explorer. Left and right arrows move between candles; Home and End jump to the first and last. Left bracket sets selection start; right bracket sets selection end. Tab leaves the explorer." aria-describedby="chart-help"></div>
+          <p id="chart-help" class="hint chart-help">← → move · Home / End jump · [ sets start, ] sets end. Reader values are rounded; full source precision is in the table and saved file. All shortcuts also have buttons if your screen reader reserves these keys.</p>
+          <div class="navigation">
+            <button id="previous" type="button" aria-label="Previous candle">Previous</button>
+            <label class="time-jump">Jump to candle<select id="jump" aria-label="Jump to candle by UTC time"></select></label>
+            <button id="next" type="button" aria-label="Next candle">Next</button>
+          </div>
+          <div class="focused-bar" aria-labelledby="focused-time">
+            <div class="focused-heading"><div><p class="eyebrow">FOCUSED CANDLE · UTC</p><h3 id="focused-time"></h3></div><span id="focused-index" class="subtle"></span></div>
+            <dl id="focused-values" class="value-grid"></dl>
+            <div class="bar-actions"><button id="mark-start" type="button">[ Set selection start</button><button id="mark-end" type="button">Set selection end ]</button><button id="speak" class="text-button" type="button" aria-pressed="false">Read candle aloud</button><button id="stop-speech" class="text-button" type="button">Stop speech</button></div>
+          </div>
+          <div class="find-actions"><span class="subtle">Find in this window</span><button id="find-wick" type="button">Largest upper wick</button><button id="find-volume" type="button">Highest volume</button></div>
+          <details id="table-details" class="data-details"><summary>Exact candle table <span class="subtle">All returned rows</span></summary><div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable exact candle data"><table><caption id="table-caption"></caption><thead><tr><th scope="col">UTC time</th><th scope="col">Open</th><th scope="col">High</th><th scope="col">Low</th><th scope="col">Close</th><th scope="col">Reported volume</th></tr></thead><tbody id="candle-rows"></tbody></table></div></details>
+        </section>
+
+        <aside class="passage-panel panel" aria-labelledby="passage-title">
+          <div class="section-heading"><h2 id="passage-title">03 <span>Make it yours</span></h2></div>
+          <div class="selection-card"><p class="eyebrow">YOUR SELECTED PASSAGE</p><h3 id="selection-range">No bars selected yet</h3><p id="selection-summary">Focus a candle, then set a start and end.</p><button id="clear-selection" class="text-button" type="button">Clear selection</button></div>
+          <label for="note">What should someone notice?</label>
+          <textarea id="note" rows="6" maxlength="2000" placeholder="The volume peak is later than the long upper wick. Here are the bars I’m comparing…"></textarea>
+          <p class="hint">Your interpretation stays yours. Passage does not infer causes or predict prices.</p>
+          <button id="export" class="primary wide" type="button">Save passage </button>
+          <button id="copy-link" class="secondary wide" type="button">Copy snapshot link </button>
+          <p class="hint">Save a portable JSON file, or send a link containing the selected public rows and your note. Links contain that note; share deliberately.</p>
+          <div id="link-fallback" hidden><label for="share-url">Copy this link manually</label><textarea id="share-url" readonly rows="3"></textarea></div>
+          <div class="version-area"><h3>Preserved versions</h3><p class="hint">Changing the source, day or denomination keeps your previous work here. Exports include these versions; snapshot links include only the current selection.</p><ul id="versions"></ul></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="file-panel panel" aria-labelledby="file-title"><div><p class="eyebrow">PICK UP THE CONVERSATION</p><h2 id="file-title">A passage can travel.</h2><p>Reopen a saved file to inspect its exact snapshot. No account or fresh market fetch required.</p></div><div class="file-actions"><label class="button-label" for="import-file">Reopen passage </label><input id="import-file" type="file" accept=".json,application/json"><button id="reset" class="text-button" type="button">Clear workspace</button></div></section>
+    <p class="privacy-note">Work stays in this page until you save or share it. Reloading clears an unsaved workspace. Snapshot links carry data in the URL fragment; note that anyone with the link can read it.</p>
+  </main>
+  <footer class="wrap footer"><span class="brand">passage<span class="brand-dot">.</span></span><p>Exact data. Shared understanding.</p><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Market data by CoinGecko</a><span>Research tool · not trading advice</span></footer>
+  <div id="announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
