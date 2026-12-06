@@ -122,8 +122,13 @@ function createApiHandler({ fetchImpl = (...args) => fetch(...args), now = () =>
     const job = (async () => {
       const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 12000);
       try {
-        const res = await fetchImpl(API_ROOT + path, { redirect: 'error', signal: controller.signal,
+        // Older Worker compatibility dates do not support redirect:'error'. Manual never
+        // follows Location; reject every 3xx before inspecting any provider body.
+        const res = await fetchImpl(API_ROOT + path, { redirect: 'manual', signal: controller.signal,
           headers: { 'x-cg-pro-api-key': env.COINGECKO_API_KEY, Accept: 'application/json' } });
+        if (res.status >= 300 && res.status < 400) {
+          throw new ApiError('UPSTREAM_REDIRECT', 'The data source redirected unexpectedly. No market data was loaded.', 502);
+        }
         if (!res.ok) {
           if (res.status === 404) throw new ApiError('POOL_NOT_FOUND', 'This pool is not available from the provider. Check the full pool address.', 404);
           if (res.status === 429) throw new ApiError('UPSTREAM_RATE_LIMIT', 'The data provider is rate limiting requests. Try again later.', 429, true);

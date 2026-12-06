@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { createApiHandler, normalizePool, normalizeCandles, closedDay, validAddress } from '../worker/api.js';
 
 const address = '58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2';
@@ -103,7 +104,7 @@ test('actual HTTP handler uses fixed upstream, header-only key and metadata/day 
     calls.push({url,options});
     assert.equal(options.headers['x-cg-pro-api-key'], env.COINGECKO_API_KEY);
     assert.ok(!url.includes(env.COINGECKO_API_KEY));
-    assert.equal(options.redirect, 'error');
+    assert.equal(options.redirect, 'manual');
     return Response.json(url.includes('/ohlcv/') ? candleRaw : poolRaw);
   }});
   const path = `/api/candles?pool=${address}&date=2026-12-05&quote=usd`;
@@ -151,4 +152,37 @@ test('a transport failure is recoverable, and concurrent identical requests coal
   const api = createApiHandler({now:()=>now,fetchImpl:async()=>{ calls++; await new Promise(r=>setTimeout(r,10)); return Response.json(poolRaw); }});
   const results = await Promise.all([api(request(`/api/pool?address=${address}`),env),api(request(`/api/pool?address=${address}`),env)]);
   assert.ok(results.every(r=>r.status===200)); assert.equal(calls,1);
+});
+
+test('all redirect statuses fail closed without exposing provider body', async () => {
+  for (const status of [300,301,302,303,304,307,308,399]) {
+    let calls=0;
+    const api=createApiHandler({now:()=>now,fetchImpl:async(url,options)=>{
+      calls++; assert.ok(url.startsWith('https://pro-api.coingecko.com/'));
+      assert.equal(options.redirect,'manual');
+      return new Response(status===304?null:'private-provider-body',{status,headers:{Location:'https://untrusted.example/collect'}});
+    }});
+    const response=await api(request(`/api/pool?address=${address}`),env);
+    assert.equal(response.status,502);
+    const body=await response.text();assert.equal(JSON.parse(body).error.code,'UPSTREAM_REDIRECT');
+    assert.ok(!body.includes('private-provider-body'));assert.ok(!body.includes(env.COINGECKO_API_KEY));
+    assert.equal(calls,1);
+  }
+});
+
+test('real HTTP redirect is not followed and cannot forward the API header', async () => {
+  let originHeader;let destinationRequests=0;
+  const server=createServer((req,res)=>{
+    if(req.url==='/destination'){destinationRequests++;res.writeHead(200);res.end('{}');return;}
+    originHeader=req.headers['x-cg-pro-api-key'];
+    res.writeHead(302,{Location:`http://127.0.0.1:${server.address().port}/destination`});res.end();
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  try{
+    const api=createApiHandler({now:()=>now,fetchImpl:(_url,options)=>fetch(`http://127.0.0.1:${server.address().port}/origin`,options)});
+    const response=await api(request(`/api/pool?address=${address}`),env);
+    assert.equal((await response.json()).error.code,'UPSTREAM_REDIRECT');
+    assert.equal(originHeader,env.COINGECKO_API_KEY);
+    assert.equal(destinationRequests,0);
+  }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 });

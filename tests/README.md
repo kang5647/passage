@@ -1,6 +1,6 @@
 # Checks
 
-Run `npm test` from the repository root on Node.js 22+. The 11 backend tests use recorded provider fixtures and mock transport; they make no live provider requests and need no key.
+Run `npm test` from the repository root on Node.js 22+. The 13 backend tests use recorded provider fixtures and mock transport; they make no live provider requests and need no key.
 
 An optional browser smoke uses Python 3 with Playwright and Chromium installed. Start `npm run dev` in another terminal, then run:
 

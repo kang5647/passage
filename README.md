@@ -59,7 +59,7 @@ The working object is an actual Solana DEX pool, including its exact pool addres
 
 ## Verification and limits
 
-The backend's 11 Node tests cover exact source identity, real missing intervals, completed-day filtering, malformed data, base58 addresses, sanitized failures, caching and concurrent requests. Recorded adapter fixtures contain no key.
+The backend's 13 Node tests cover exact source identity, real missing intervals, completed-day filtering, malformed data, base58 addresses, sanitized failures, caching and concurrent requests. Recorded adapter fixtures contain no key.
 
 Independent local Chromium checks exercised keyboard navigation, exact three-bar selection, annotation, file and fragment-link reopening in fresh contexts, zero recipient API requests, preserved corrections, second-pool gaps, cross-pool note isolation and hostile imports. Mobile layout was checked at 390px. Optional browser harness commands are documented in `tests/README.md`.
 
